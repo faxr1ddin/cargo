@@ -12,6 +12,7 @@ import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,8 +20,8 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.security.core.AuthenticationException;
 
-import javax.naming.AuthenticationException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -120,5 +121,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private String path(WebRequest request) {
         return request instanceof ServletWebRequest servletRequest ? servletRequest.getRequest().getRequestURI() : null;
+    }
+
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<Object> handleLocked(LockedException ex, HttpServletRequest request) {
+        return respond(HttpStatus.FORBIDDEN, ErrorCode.USER_BLOCKED,
+                "Your account is blocked. Contact the administrator.", request.getRequestURI(), null);
     }
 }

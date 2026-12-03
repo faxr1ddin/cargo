@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.security;
+package com.faxriddin.cargo.security.handler;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
