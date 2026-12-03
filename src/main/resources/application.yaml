@@ -27,5 +27,12 @@ management:
       exposure:
         include:
           - health
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+
 server:
   port: 8080
+

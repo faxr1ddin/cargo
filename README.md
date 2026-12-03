@@ -43,6 +43,21 @@ Swagger UI: (added in step 3)
 
 The default admin password is public. Change it for anything other than local use.
 
+## API errors
+Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` (only
+for validation errors), `path`, `timestamp` (UTC).
+
+| Status | Code examples | When |
+|---|---|---|
+| 400 | VALIDATION_FAILED, MALFORMED_REQUEST, BAD_REQUEST | invalid input |
+| 401 | UNAUTHORIZED | missing or bad login/token |
+| 403 | ACCESS_DENIED | wrong role, or another warehouse's data |
+| 404 | NOT_FOUND | the object does not exist |
+| 409 | BUSINESS_RULE_VIOLATION, CONFLICT | rule broken (wrong status move, not enough balance, locks) |
+| 500 | INTERNAL_ERROR | unexpected error (details only in the log) |
+
+Swagger UI: http://localhost:8080/swagger-ui.html
+
 ## Assumptions
 
 - All timestamps are stored and returned in UTC.
@@ -51,4 +66,5 @@ The default admin password is public. Change it for anything other than local us
 - Usernames are lowercase only.
 - Client codes come from a database sequence; gaps are possible, duplicates are not.
 - A client's phone number is not unique.
-
+- A client asking for another client's data gets 404 (we do not reveal that it exists);
+  a manager of another warehouse gets 403.
