@@ -1,0 +1,14 @@
+package com.faxriddin.cargo.user.mapper;
+
+import com.faxriddin.cargo.user.dto.UserResponse;
+import com.faxriddin.cargo.user.dto.UserSummaryResponse;
+import com.faxriddin.cargo.user.entity.User;
+import com.faxriddin.cargo.warehouse.mapper.WarehouseMapper;
+import org.mapstruct.Mapper;
+
+@Mapper(componentModel = "spring", uses = WarehouseMapper.class)
+public interface UserMapper {
+    UserSummaryResponse toSummary(User user);
+
+    UserResponse toResponse(User user);
+}

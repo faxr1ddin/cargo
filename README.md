@@ -1,5 +1,3 @@
-
-
 # Mini Cargo WMS
 
 A simplified cargo warehouse management system (Spring Boot monolith): receiving, measuring, loading, trucks, balance, hand-over and Telegram notifications.
@@ -31,9 +29,9 @@ Required: `DB_PASSWORD`. Never commit real values.
 DB_PASSWORD=your_password ./mvnw spring-boot:run
 ```
 
-Health check: http://localhost:8080/actuator/health
+Health check: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
 
-Swagger UI: (added in step 3)
+Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 
 ## Test users
 
@@ -44,19 +42,26 @@ Swagger UI: (added in step 3)
 The default admin password is public. Change it for anything other than local use.
 
 ## API errors
-Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` (only
-for validation errors), `path`, `timestamp` (UTC).
+
+Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` (only for validation errors), `path`, `timestamp` (UTC).
 
 | Status | Code examples | When |
 |---|---|---|
-| 400 | VALIDATION_FAILED, MALFORMED_REQUEST, BAD_REQUEST | invalid input |
-| 401 | UNAUTHORIZED | missing or bad login/token |
-| 403 | ACCESS_DENIED | wrong role, or another warehouse's data |
-| 404 | NOT_FOUND | the object does not exist |
-| 409 | BUSINESS_RULE_VIOLATION, CONFLICT | rule broken (wrong status move, not enough balance, locks) |
-| 500 | INTERNAL_ERROR | unexpected error (details only in the log) |
+| 400 | VALIDATION_FAILED, MALFORMED_REQUEST, BAD_REQUEST | Invalid input |
+| 401 | UNAUTHORIZED | Missing or bad login/token |
+| 403 | ACCESS_DENIED | Wrong role, or another warehouse's data |
+| 404 | NOT_FOUND | The object does not exist |
+| 409 | BUSINESS_RULE_VIOLATION, CONFLICT | Rule broken (wrong status move, not enough balance, locks) |
+| 500 | INTERNAL_ERROR | Unexpected error (details only in the log) |
 
-Swagger UI: http://localhost:8080/swagger-ui.html
+## Users (SUPER_ADMIN only)
+
+- `POST /api/users` creates a MANAGER (requires at least one active warehouse) or a CASHIER.
+- `GET /api/users` retrieves the users list.
+- `GET /api/users/{id}` retrieves a user by ID.
+- `PUT /api/users/{id}/warehouses` updates a manager's warehouse assignments.
+- `POST /api/users/{id}/block` blocks a user.
+- `POST /api/users/{id}/unblock` unblocks a user.
 
 ## Assumptions
 
@@ -66,5 +71,8 @@ Swagger UI: http://localhost:8080/swagger-ui.html
 - Usernames are lowercase only.
 - Client codes come from a database sequence; gaps are possible, duplicates are not.
 - A client's phone number is not unique.
-- A client asking for another client's data gets 404 (we do not reveal that it exists);
-  a manager of another warehouse gets 403.
+- A client asking for another client's data gets 404 (we do not reveal that it exists); a manager of another warehouse gets 403.
+- Only MANAGER and CASHIER accounts are created through `/api/users`. Clients are created through client registration; the only SUPER_ADMIN is the seeded one.
+- A manager needs at least one active warehouse. Inactive warehouses cannot be newly assigned; existing assignments remain.
+- A SUPER_ADMIN cannot block themselves. Blocking applies immediately to existing tokens.
+- Users can be sorted only by `id`, `username`, `fullName`, `role`, `blocked` and `createdAt`.
