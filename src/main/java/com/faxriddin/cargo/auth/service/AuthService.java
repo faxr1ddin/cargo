@@ -26,7 +26,7 @@ public class AuthService {
 
         authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(username, request.password()));
 
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new NotFoundException("User", username));
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new NotFoundException("User ", username));
 
         return new LoginResponse(jwtService.generate(request.username()), "Bearer", jwtService.getTtl().getSeconds(), toInfo(user));
     }

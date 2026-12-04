@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.warehouse.entity;
+package com.faxriddin.cargo.country.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

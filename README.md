@@ -63,6 +63,10 @@ Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` 
 - `POST /api/users/{id}/block` blocks a user.
 - `POST /api/users/{id}/unblock` unblocks a user.
 
+## Reference data
+- Countries, warehouses, routes and tariffs: SUPER_ADMIN writes, staff (SUPER_ADMIN, MANAGER, CASHIER) reads.
+- Nothing is deleted: warehouses and routes are deactivated.
+- 
 ## Assumptions
 
 - All timestamps are stored and returned in UTC.
@@ -76,3 +80,9 @@ Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` 
 - A manager needs at least one active warehouse. Inactive warehouses cannot be newly assigned; existing assignments remain.
 - A SUPER_ADMIN cannot block themselves. Blocking applies immediately to existing tokens.
 - Users can be sorted only by `id`, `username`, `fullName`, `role`, `blocked` and `createdAt`.
+- - There are no DELETE endpoints. A warehouse cannot be deactivated while it has active routes;
+    a route cannot be activated while one of its warehouses is inactive.
+- Routes are directed and unique per (from, to) pair. The currency of a route cannot be changed.
+- Tariffs are immutable. Creating a tariff makes it the active one and keeps the old tariff as history.
+  A route without an active tariff cannot be used to measure cargo.
+- Inactive warehouses and routes cannot be used for new clients or cargo (enforced from steps 7 and 9).

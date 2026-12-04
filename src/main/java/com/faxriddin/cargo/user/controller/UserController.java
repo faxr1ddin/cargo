@@ -39,7 +39,7 @@ public class UserController {
 
     @Operation(summary = "List users", description = "Paged, optional filter by role")
     @GetMapping
-    public PageResponse<UserSummaryResponse> list(@RequestParam(required = false) Role role, @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+    public PageResponse<UserSummaryResponse> list(@RequestParam(required = false) Role role, @Parameter(hidden = true) @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return userService.list(role, pageable);
     }
 
