@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.common;
+package com.faxriddin.cargo.common.helpers;
 
 import com.faxriddin.cargo.common.error.ErrorCode;
 import com.faxriddin.cargo.common.exceptions.BusinessException;

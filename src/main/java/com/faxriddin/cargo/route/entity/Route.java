@@ -1,6 +1,6 @@
 package com.faxriddin.cargo.route.entity;
 
-import com.faxriddin.cargo.common.CurrencyCode;
+import com.faxriddin.cargo.common.helpers.CurrencyCode;
 import com.faxriddin.cargo.warehouse.entity.Warehouse;
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -6,7 +6,7 @@ import com.faxriddin.cargo.client.dto.RegisterClientRequest;
 import com.faxriddin.cargo.client.entity.Client;
 import com.faxriddin.cargo.client.mapper.ClientMapper;
 import com.faxriddin.cargo.client.repository.ClientRepository;
-import com.faxriddin.cargo.common.PhoneNumbers;
+import com.faxriddin.cargo.common.helpers.PhoneNumbers;
 import com.faxriddin.cargo.common.exceptions.BusinessException;
 import com.faxriddin.cargo.common.exceptions.NotFoundException;
 import com.faxriddin.cargo.common.helpers.PageResponse;

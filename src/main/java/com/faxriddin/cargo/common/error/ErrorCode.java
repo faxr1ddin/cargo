@@ -15,7 +15,8 @@ public enum ErrorCode {
     CONFLICT(HttpStatus.CONFLICT),
     BUSINESS_RULE_VIOLATION(HttpStatus.CONFLICT),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
-    USER_BLOCKED(HttpStatus.FORBIDDEN);
+    USER_BLOCKED(HttpStatus.FORBIDDEN),
+    INVALID_TRUCKING_NUMBER(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 

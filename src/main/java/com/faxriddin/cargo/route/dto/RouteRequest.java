@@ -1,6 +1,6 @@
 package com.faxriddin.cargo.route.dto;
 
-import com.faxriddin.cargo.common.CurrencyCode;
+import com.faxriddin.cargo.common.helpers.CurrencyCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 

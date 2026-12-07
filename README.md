@@ -110,6 +110,39 @@ Each client receives:
 
 The client uses the lowercase client code (e.g. `c-1001`) as their username.
 
+## Tracking Numbers
+
+Tracking numbers identify individual cargo records.
+
+**Format:** `LBM-ddMMyy-NNNN-C`
+
+Example: `LBM-031226-0007-9`
+
+| Part | Description |
+|---|---|
+| `LBM` | Tracking number prefix |
+| `ddMMyy` | UTC date |
+| `NNNN` | Daily sequential counter, starting from `0001` |
+| `C` | Luhn check digit |
+
+### Generation Rules
+
+- Tracking numbers use the UTC date.
+- The daily counter resets at `00:00 UTC` (05:00 in Tashkent).
+- A maximum of 9,999 tracking numbers can be generated per day.
+- The counter is updated within the same database transaction as cargo receiving.
+- If receiving fails, the counter increment is rolled back, so no tracking number is consumed.
+- Simultaneous receiving requests are serialized while reserving the next counter value.
+
+### Validation Rules
+
+- Every input containing a tracking number is validated before any database lookup.
+- Validation checks both the required format and the Luhn check digit.
+- Invalid tracking numbers return `400 BAD_REQUEST` with the message `Invalid tracking number`.
+- Tracking numbers are accepted case-insensitively.
+- Leading and trailing spaces are ignored.
+- Tracking numbers are stored in uppercase.
+
 ## Business Rules
 
 - Routes are directional. Tashkent → Moscow and Moscow → Tashkent are separate routes.
@@ -124,7 +157,7 @@ The client uses the lowercase client code (e.g. `c-1001`) as their username.
 - A manager can register clients only for routes starting at one of their assigned warehouses.
 - A `SUPER_ADMIN` can register clients for any active route.
 - A client's route cannot be changed after registration.
-- Client codes are unique and generated from a database sequence. Gaps in the sequence are possible.
+- Client codes are unique and generated from a database sequence. Gaps are possible.
 - Phone numbers are stored in `+digits` format and are not unique.
 - Usernames must be lowercase.
 - A manager must have at least one active warehouse assigned. Inactive warehouses cannot be newly assigned.
