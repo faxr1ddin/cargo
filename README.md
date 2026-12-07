@@ -1,14 +1,33 @@
 # Mini Cargo WMS
 
-A simplified cargo warehouse management system (Spring Boot monolith): receiving, measuring, loading, trucks, balance, hand-over and Telegram notifications.
+A warehouse management system built with **Spring Boot** and **PostgreSQL**. It manages cargo receiving, measuring, loading, transportation, warehouse balances, handovers, and Telegram notifications.
+
+## Tech Stack
+
+- Java 21
+- Spring Boot
+- Spring Data JPA / Hibernate
+- Spring Security + JWT
+- PostgreSQL 14+
+- Flyway
+- Maven
 
 ## Requirements
 
 - Java 21
-- PostgreSQL 14+
-- Maven (or the included `./mvnw`)
+- PostgreSQL 14 or later
+- Maven (or the included Maven Wrapper)
 
-## Database setup
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd cargo
+```
+
+### 2. Create the database
 
 Connect to PostgreSQL and execute:
 
@@ -17,72 +36,133 @@ CREATE USER cargo_user WITH PASSWORD 'your_password';
 CREATE DATABASE cargo_db OWNER cargo_user;
 ```
 
-## Configuration
+### 3. Configure environment variables
 
-Settings come from environment variables (see `.env.example`).
+Application settings are provided through environment variables. See `.env.example` for the required configuration.
 
-Required: `DB_PASSWORD`. Never commit real values.
+Required:
 
-## Run
+- `DB_PASSWORD`
+
+Never commit real credentials, JWT secrets, or other sensitive configuration.
+
+### 4. Run the application
 
 ```bash
 DB_PASSWORD=your_password ./mvnw spring-boot:run
 ```
 
-Health check: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+The application starts on port `8080` by default.
 
-Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+## Useful URLs
 
-## Test users
+| Resource | URL |
+|---|---|
+| Health check | http://localhost:8080/actuator/health |
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| OpenAPI specification | http://localhost:8080/v3/api-docs |
 
-| Username | Password | Role |
+## Main Features
+
+### User Management
+
+All user administration endpoints are restricted to `SUPER_ADMIN`.
+
+| Method | Endpoint | Description |
 |---|---|---|
-| admin | Admin123! | SUPER_ADMIN |
+| POST | `/api/users` | Create a manager or cashier |
+| GET | `/api/users` | List users |
+| GET | `/api/users/{id}` | Get user details |
+| PUT | `/api/users/{id}/warehouses` | Update manager warehouse assignments |
+| POST | `/api/users/{id}/block` | Block a user |
+| POST | `/api/users/{id}/unblock` | Unblock a user |
 
-The default admin password is public. Change it for anything other than local use.
+A manager must be assigned at least one active warehouse.
 
-## API errors
+### Reference Data
 
-Every error has the same JSON shape: `status`, `code`, `message`, `fieldErrors` (only for validation errors), `path`, `timestamp` (UTC).
+The system manages:
 
-| Status | Code examples | When |
+- Countries
+- Warehouses
+- Routes
+- Tariffs
+
+`SUPER_ADMIN` manages reference data, while `SUPER_ADMIN`, `MANAGER`, and `CASHIER` can read it.
+
+Warehouses and routes are deactivated instead of deleted.
+
+### Client Management
+
+| Method | Endpoint | Description |
 |---|---|---|
-| 400 | VALIDATION_FAILED, MALFORMED_REQUEST, BAD_REQUEST | Invalid input |
-| 401 | UNAUTHORIZED | Missing or bad login/token |
-| 403 | ACCESS_DENIED | Wrong role, or another warehouse's data |
-| 404 | NOT_FOUND | The object does not exist |
-| 409 | BUSINESS_RULE_VIOLATION, CONFLICT | Rule broken (wrong status move, not enough balance, locks) |
-| 500 | INTERNAL_ERROR | Unexpected error (details only in the log) |
+| POST | `/api/clients` | Register a client |
+| GET | `/api/clients` | List clients (staff) |
+| GET | `/api/clients/by-code/{code}` | Find a client by code (staff) |
+| GET | `/api/clients/me` | Get the authenticated client's profile |
 
-## Users (SUPER_ADMIN only)
+Client registration is available to `SUPER_ADMIN` and `MANAGER`.
 
-- `POST /api/users` creates a MANAGER (requires at least one active warehouse) or a CASHIER.
-- `GET /api/users` retrieves the users list.
-- `GET /api/users/{id}` retrieves a user by ID.
-- `PUT /api/users/{id}/warehouses` updates a manager's warehouse assignments.
-- `POST /api/users/{id}/block` blocks a user.
-- `POST /api/users/{id}/unblock` unblocks a user.
+Each client receives:
+- A unique client code (e.g. `C-1001`)
+- A login account with the `CLIENT` role
+- A temporary password, returned only once
 
-## Reference data
-- Countries, warehouses, routes and tariffs: SUPER_ADMIN writes, staff (SUPER_ADMIN, MANAGER, CASHIER) reads.
-- Nothing is deleted: warehouses and routes are deactivated.
-- 
-## Assumptions
+The client uses the lowercase client code (e.g. `c-1001`) as their username.
+
+## Business Rules
+
+- Routes are directional. Tashkent → Moscow and Moscow → Tashkent are separate routes.
+- Each warehouse pair can have only one route per direction.
+- Route currency cannot be changed after creation.
+- Routes and warehouses cannot be deleted.
+- A warehouse cannot be deactivated while it has active routes.
+- A route cannot be activated if either warehouse is inactive.
+- Inactive warehouses and routes cannot be used for new clients or cargo.
+- Tariffs are immutable. Creating a new tariff makes it active while preserving previous tariffs as history.
+- A route without an active tariff cannot be used to measure cargo.
+- A manager can register clients only for routes starting at one of their assigned warehouses.
+- A `SUPER_ADMIN` can register clients for any active route.
+- A client's route cannot be changed after registration.
+- Client codes are unique and generated from a database sequence. Gaps in the sequence are possible.
+- Phone numbers are stored in `+digits` format and are not unique.
+- Usernames must be lowercase.
+- A manager must have at least one active warehouse assigned. Inactive warehouses cannot be newly assigned.
+- A `SUPER_ADMIN` cannot block their own account.
+- Blocking a user immediately invalidates their existing authentication tokens.
+- Clients cannot access another client's records. Such requests return `404 NOT_FOUND`.
+- Managers cannot access data belonging to warehouses outside their assignments.
+
+## API Error Format
+
+All API errors use a consistent JSON structure:
+
+```json
+{
+  "status": 400,
+  "code": "VALIDATION_FAILED",
+  "message": "Invalid request",
+  "fieldErrors": {},
+  "path": "/api/example",
+  "timestamp": "2026-12-07T10:00:00Z"
+}
+```
+
+`fieldErrors` is included only for validation errors.
+
+| HTTP Status | Error Codes | Description |
+|---|---|---|
+| 400 | `VALIDATION_FAILED`, `MALFORMED_REQUEST`, `BAD_REQUEST` | Invalid request |
+| 401 | `UNAUTHORIZED` | Missing or invalid authentication |
+| 403 | `ACCESS_DENIED` | Insufficient permissions |
+| 404 | `NOT_FOUND` | Resource not found |
+| 409 | `BUSINESS_RULE_VIOLATION`, `CONFLICT` | Business rule violation or conflict |
+| 500 | `INTERNAL_ERROR` | Unexpected server error |
+
+## Development Notes
 
 - All timestamps are stored and returned in UTC.
-- Routes are directed: Tashkent → Moscow and Moscow → Tashkent are different routes, each pair of warehouses has at most one route per direction.
-- Every client also has a user account (role CLIENT); the username is the lowercase client code (for example `c-1001`).
-- Usernames are lowercase only.
-- Client codes come from a database sequence; gaps are possible, duplicates are not.
-- A client's phone number is not unique.
-- A client asking for another client's data gets 404 (we do not reveal that it exists); a manager of another warehouse gets 403.
-- Only MANAGER and CASHIER accounts are created through `/api/users`. Clients are created through client registration; the only SUPER_ADMIN is the seeded one.
-- A manager needs at least one active warehouse. Inactive warehouses cannot be newly assigned; existing assignments remain.
-- A SUPER_ADMIN cannot block themselves. Blocking applies immediately to existing tokens.
-- Users can be sorted only by `id`, `username`, `fullName`, `role`, `blocked` and `createdAt`.
-- - There are no DELETE endpoints. A warehouse cannot be deactivated while it has active routes;
-    a route cannot be activated while one of its warehouses is inactive.
-- Routes are directed and unique per (from, to) pair. The currency of a route cannot be changed.
-- Tariffs are immutable. Creating a tariff makes it the active one and keeps the old tariff as history.
-  A route without an active tariff cannot be used to measure cargo.
-- Inactive warehouses and routes cannot be used for new clients or cargo (enforced from steps 7 and 9).
+- Database schema changes are managed through Flyway migrations.
+- Hibernate uses schema validation rather than automatic schema generation.
+- Sensitive configuration must be supplied through environment variables.
+- The default seeded admin account is intended for local development only. Change its credentials before using the application in any shared or production environment.

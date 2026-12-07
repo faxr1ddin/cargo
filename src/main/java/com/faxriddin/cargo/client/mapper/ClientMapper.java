@@ -1,0 +1,15 @@
+package com.faxriddin.cargo.client.mapper;
+
+import com.faxriddin.cargo.client.dto.ClientResponse;
+import com.faxriddin.cargo.client.entity.Client;
+import com.faxriddin.cargo.route.mapper.RouteMapper;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring", uses = RouteMapper.class)
+public interface ClientMapper {
+    @Mapping(source = "user.id", target = "userId")
+    @Mapping(source = "user.fullName", target = "fullName")
+    @Mapping(source = "user.blocked", target = "blocked")
+    ClientResponse toResponse(Client client);
+}

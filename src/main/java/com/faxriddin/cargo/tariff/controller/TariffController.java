@@ -1,7 +1,7 @@
 package com.faxriddin.cargo.tariff.controller;
 
-import com.faxriddin.cargo.security.AdminOnly;
-import com.faxriddin.cargo.security.StaffOnly;
+import com.faxriddin.cargo.security.annotations.AdminOnly;
+import com.faxriddin.cargo.security.annotations.StaffOnly;
 import com.faxriddin.cargo.tariff.dto.TariffRequest;
 import com.faxriddin.cargo.tariff.dto.TariffResponse;
 import com.faxriddin.cargo.tariff.service.TariffService;

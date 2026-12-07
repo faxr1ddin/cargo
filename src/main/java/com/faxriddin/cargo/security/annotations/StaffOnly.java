@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.security;
+package com.faxriddin.cargo.security.annotations;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 

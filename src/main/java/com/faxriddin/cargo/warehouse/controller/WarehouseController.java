@@ -1,8 +1,8 @@
 package com.faxriddin.cargo.warehouse.controller;
 
 import com.faxriddin.cargo.common.helpers.PageResponse;
-import com.faxriddin.cargo.security.AdminOnly;
-import com.faxriddin.cargo.security.StaffOnly;
+import com.faxriddin.cargo.security.annotations.AdminOnly;
+import com.faxriddin.cargo.security.annotations.StaffOnly;
 import com.faxriddin.cargo.warehouse.dto.WarehouseRequest;
 import com.faxriddin.cargo.warehouse.dto.WarehouseResponse;
 import com.faxriddin.cargo.warehouse.service.WarehouseService;
@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
