@@ -92,4 +92,3 @@ create table clients
 
 create index idx_clients_route_id on clients (route_id);
 create index idx_client_phone on clients (phone);
-
