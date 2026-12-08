@@ -1,7 +1,7 @@
 package com.faxriddin.cargo.route.mapper;
 
-import com.faxriddin.cargo.route.dto.RouteResponse;
-import com.faxriddin.cargo.route.dto.RouteShortResponse;
+import com.faxriddin.cargo.route.dto.response.RouteResponse;
+import com.faxriddin.cargo.route.dto.response.RouteShortResponse;
 import com.faxriddin.cargo.route.entity.Route;
 import com.faxriddin.cargo.warehouse.mapper.WarehouseMapper;
 import org.mapstruct.Mapper;

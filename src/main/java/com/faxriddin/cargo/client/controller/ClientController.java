@@ -1,8 +1,8 @@
 package com.faxriddin.cargo.client.controller;
 
-import com.faxriddin.cargo.client.dto.ClientRegistrationResponse;
-import com.faxriddin.cargo.client.dto.ClientResponse;
-import com.faxriddin.cargo.client.dto.RegisterClientRequest;
+import com.faxriddin.cargo.client.dto.response.ClientRegistrationResponse;
+import com.faxriddin.cargo.client.dto.response.ClientResponse;
+import com.faxriddin.cargo.client.dto.request.RegisterClientRequest;
 import com.faxriddin.cargo.client.service.ClientService;
 import com.faxriddin.cargo.common.helpers.PageResponse;
 import com.faxriddin.cargo.security.annotations.ClientOnly;

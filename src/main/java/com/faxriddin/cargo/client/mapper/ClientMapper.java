@@ -1,6 +1,6 @@
 package com.faxriddin.cargo.client.mapper;
 
-import com.faxriddin.cargo.client.dto.ClientResponse;
+import com.faxriddin.cargo.client.dto.response.ClientResponse;
 import com.faxriddin.cargo.client.entity.Client;
 import com.faxriddin.cargo.route.mapper.RouteMapper;
 import org.mapstruct.Mapper;

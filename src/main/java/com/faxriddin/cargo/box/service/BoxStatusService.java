@@ -33,5 +33,10 @@ public class BoxStatusService {
         BoxStatusHistory history = BoxStatusHistory.of(box, from, status, userRepository.getReferenceById(actorId), comment);
         boxStatusHistoryRepository.save(history);
     }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordEvent(Box box, Long actorId, String comment) {
+        boxStatusHistoryRepository.save(BoxStatusHistory.of(box, box.getStatus(), box.getStatus(), userRepository.getReferenceById(actorId), comment));
+    }
 }
 

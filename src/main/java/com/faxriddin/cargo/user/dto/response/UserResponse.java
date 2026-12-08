@@ -1,7 +1,7 @@
-package com.faxriddin.cargo.user.dto;
+package com.faxriddin.cargo.user.dto.response;
 
 import com.faxriddin.cargo.user.entity.Role;
-import com.faxriddin.cargo.warehouse.dto.WarehouseShortResponse;
+import com.faxriddin.cargo.warehouse.dto.response.WarehouseShortResponse;
 
 import java.time.Instant;
 import java.util.List;

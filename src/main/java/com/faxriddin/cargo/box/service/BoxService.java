@@ -1,7 +1,7 @@
 package com.faxriddin.cargo.box.service;
 
-import com.faxriddin.cargo.box.dto.BoxResponse;
-import com.faxriddin.cargo.box.dto.ChangeBoxStatusRequest;
+import com.faxriddin.cargo.box.dto.response.BoxResponse;
+import com.faxriddin.cargo.box.dto.request.ChangeBoxStatusRequest;
 import com.faxriddin.cargo.box.entity.Box;
 import com.faxriddin.cargo.box.entity.BoxStatus;
 import com.faxriddin.cargo.box.mapper.BoxMapper;

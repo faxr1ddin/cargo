@@ -1,8 +1,8 @@
 package com.faxriddin.cargo.warehouse.mapper;
 
 import com.faxriddin.cargo.country.mapper.CountryMapper;
-import com.faxriddin.cargo.warehouse.dto.WarehouseResponse;
-import com.faxriddin.cargo.warehouse.dto.WarehouseShortResponse;
+import com.faxriddin.cargo.warehouse.dto.response.WarehouseResponse;
+import com.faxriddin.cargo.warehouse.dto.response.WarehouseShortResponse;
 import com.faxriddin.cargo.warehouse.entity.Warehouse;
 import org.mapstruct.Mapper;
 

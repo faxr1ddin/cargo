@@ -1,15 +1,15 @@
 package com.faxriddin.cargo.shipment.mapper;
 
-import com.faxriddin.cargo.box.dto.BoxResponse;
 import com.faxriddin.cargo.shipment.dto.ShipmentResponse;
 import com.faxriddin.cargo.box.entity.Box;
+import com.faxriddin.cargo.box.mapper.BoxMapper;
 import com.faxriddin.cargo.shipment.entity.Shipment;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = BoxMapper.class)
 public interface ShipmentMapper {
 
     @Mapping(source = "shipment.id", target = "id")

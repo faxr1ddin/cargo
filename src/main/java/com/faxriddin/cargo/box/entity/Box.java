@@ -42,4 +42,7 @@ public class Box {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Embedded
+    private Measurement measurement;
 }

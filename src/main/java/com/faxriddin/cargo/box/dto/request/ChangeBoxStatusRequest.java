@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.box.dto;
+package com.faxriddin.cargo.box.dto.request;
 
 import com.faxriddin.cargo.box.entity.BoxStatus;
 import io.swagger.v3.oas.annotations.media.Schema;

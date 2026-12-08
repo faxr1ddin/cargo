@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.route.dto;
+package com.faxriddin.cargo.route.dto.request;
 
 import com.faxriddin.cargo.common.helpers.CurrencyCode;
 import io.swagger.v3.oas.annotations.media.Schema;

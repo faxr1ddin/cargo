@@ -1,10 +1,14 @@
 package com.faxriddin.cargo.box.controller;
 
+import com.faxriddin.cargo.box.dto.request.MeasureBoxRequest;
+import com.faxriddin.cargo.box.entity.Box;
+import com.faxriddin.cargo.box.service.MeasuringService;
 import com.faxriddin.cargo.security.annotations.ManagerOrAdmin;
 import com.faxriddin.cargo.security.user.AppUserDetails;
-import com.faxriddin.cargo.box.dto.BoxResponse;
-import com.faxriddin.cargo.box.dto.ChangeBoxStatusRequest;
+import com.faxriddin.cargo.box.dto.response.BoxResponse;
+import com.faxriddin.cargo.box.dto.request.ChangeBoxStatusRequest;
 import com.faxriddin.cargo.box.service.BoxService;
+import com.faxriddin.cargo.tracking.validation.ValidTrackingNumber;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class BoxController {
 
     private final BoxService boxService;
+    private final MeasuringService measuringService;
 
     @Operation(summary = "Get box by tracking number", description = "Returns box details and current status by tracking number.")
     @GetMapping("/{trackingNumber}")
@@ -32,5 +37,12 @@ public class BoxController {
     @PatchMapping("/{trackingNumber}/status")
     public BoxResponse changeStatus(@PathVariable String trackingNumber, @Valid @RequestBody ChangeBoxStatusRequest request, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
         return boxService.changeStatus(trackingNumber, request, appUserDetails);
+    }
+
+    @Operation(summary = "Measure a box", description = "Weight in kg, sides in cm. The price is calculated from the route's active tariff and frozen " + "on the box. A box can be re-measured while it is in the warehouse and not loaded.")
+    @ManagerOrAdmin
+    @PostMapping("/{trackingNumber}/measure")
+    public BoxResponse measure(@PathVariable @ValidTrackingNumber String trackingNumber, @Valid @RequestBody MeasureBoxRequest request, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return measuringService.measure(trackingNumber, request, appUserDetails);
     }
 }

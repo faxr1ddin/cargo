@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.user.dto;
+package com.faxriddin.cargo.user.dto.request;
 
 import com.faxriddin.cargo.user.entity.Role;
 import io.swagger.v3.oas.annotations.media.Schema;

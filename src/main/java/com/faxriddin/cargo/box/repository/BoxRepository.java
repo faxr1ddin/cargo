@@ -13,6 +13,8 @@ public interface BoxRepository extends JpaRepository<Box, Long> {
     @EntityGraph(attributePaths = {"shipment", "shipment.client", "shipment.client.user", "currentWarehouse"})
     Optional<Box> findByTrackingNumber(String trackingNumber);
 
+    long countByShipmentIdAndStatus(Long shipmentId, BoxStatus status);
+
     @EntityGraph(attributePaths = "currentWarehouse")
     List<Box> findByShipmentIdAndStatusNotOrderById(Long shipmentId, BoxStatus status);
 

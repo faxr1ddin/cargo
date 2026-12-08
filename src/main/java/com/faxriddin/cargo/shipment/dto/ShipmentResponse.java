@@ -1,6 +1,6 @@
 package com.faxriddin.cargo.shipment.dto;
 
-import com.faxriddin.cargo.box.dto.BoxResponse;
+import com.faxriddin.cargo.box.dto.response.BoxResponse;
 
 import java.time.Instant;
 import java.util.List;

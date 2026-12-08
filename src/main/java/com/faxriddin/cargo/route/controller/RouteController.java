@@ -1,8 +1,8 @@
 package com.faxriddin.cargo.route.controller;
 
 import com.faxriddin.cargo.common.helpers.PageResponse;
-import com.faxriddin.cargo.route.dto.RouteRequest;
-import com.faxriddin.cargo.route.dto.RouteResponse;
+import com.faxriddin.cargo.route.dto.request.RouteRequest;
+import com.faxriddin.cargo.route.dto.response.RouteResponse;
 import com.faxriddin.cargo.route.service.RouteService;
 import com.faxriddin.cargo.security.annotations.AdminOnly;
 import com.faxriddin.cargo.security.annotations.StaffOnly;

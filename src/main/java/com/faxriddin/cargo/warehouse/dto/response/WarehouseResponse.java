@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.warehouse.dto;
+package com.faxriddin.cargo.warehouse.dto.response;
 
 import com.faxriddin.cargo.country.dto.CountryResponse;
 

@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.client.dto;
+package com.faxriddin.cargo.client.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

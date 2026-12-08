@@ -1,4 +1,4 @@
-package com.faxriddin.cargo.warehouse.dto;
+package com.faxriddin.cargo.warehouse.dto.request;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
