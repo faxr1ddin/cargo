@@ -33,7 +33,7 @@ public class Shipment {
     @Column(nullable = false, length = 100)
     private String category;
 
-    @Column(nullable = false, length = 500)
+    @Column(length = 500)
     private String comment;
 
     @Column(name = "box_count", nullable = false)

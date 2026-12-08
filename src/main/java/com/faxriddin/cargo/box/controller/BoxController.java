@@ -1,7 +1,10 @@
 package com.faxriddin.cargo.box.controller;
 
+import com.faxriddin.cargo.box.dto.request.DeleteBoxRequest;
 import com.faxriddin.cargo.box.dto.request.MeasureBoxRequest;
+import com.faxriddin.cargo.box.dto.response.HistoryEntryResponse;
 import com.faxriddin.cargo.box.entity.Box;
+import com.faxriddin.cargo.box.service.HistoryService;
 import com.faxriddin.cargo.box.service.MeasuringService;
 import com.faxriddin.cargo.security.annotations.ManagerOrAdmin;
 import com.faxriddin.cargo.security.user.AppUserDetails;
@@ -17,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/boxes")
 @RequiredArgsConstructor
@@ -25,6 +30,7 @@ public class BoxController {
 
     private final BoxService boxService;
     private final MeasuringService measuringService;
+    private final HistoryService historyService;
 
     @Operation(summary = "Get box by tracking number", description = "Returns box details and current status by tracking number.")
     @GetMapping("/{trackingNumber}")
@@ -44,5 +50,18 @@ public class BoxController {
     @PostMapping("/{trackingNumber}/measure")
     public BoxResponse measure(@PathVariable @ValidTrackingNumber String trackingNumber, @Valid @RequestBody MeasureBoxRequest request, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
         return measuringService.measure(trackingNumber, request, appUserDetails);
+    }
+
+    @Operation(summary = "Delete a box", description = "Only before loading. The reason is required")
+    @ManagerOrAdmin
+    @PostMapping("/{trackingNumber}/delete")
+    public BoxResponse delete(@PathVariable @ValidTrackingNumber String trackingNumber, @Valid @RequestBody DeleteBoxRequest request, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return boxService.delete(trackingNumber, request.reason(), appUserDetails);
+    }
+
+    @Operation(summary = "History of box")
+    @GetMapping("/{trackingNumber}/history")
+    public List<HistoryEntryResponse> history(@PathVariable @ValidTrackingNumber String trackingNumber, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return historyService.boxHistory(trackingNumber, appUserDetails);
     }
 }

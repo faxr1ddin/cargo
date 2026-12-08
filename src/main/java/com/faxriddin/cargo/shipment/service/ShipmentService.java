@@ -9,6 +9,7 @@ import com.faxriddin.cargo.client.repository.ClientRepository;
 import com.faxriddin.cargo.common.exceptions.BusinessException;
 import com.faxriddin.cargo.common.exceptions.NotFoundException;
 import com.faxriddin.cargo.route.entity.Route;
+import com.faxriddin.cargo.security.ClientDataScope;
 import com.faxriddin.cargo.security.user.AppUserDetails;
 import com.faxriddin.cargo.shipment.dto.ReceiveShipmentRequest;
 import com.faxriddin.cargo.shipment.dto.ShipmentResponse;
@@ -80,17 +81,11 @@ public class ShipmentService {
 
     @Transactional(readOnly = true)
     public ShipmentResponse getById(Long shipmentId, AppUserDetails principal) {
-        Shipment shipment = shipmentRepository.findById(shipmentId).orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
+        ClientDataScope.requireOwnData(principal, shipment.getClient().getUser().getId(), "Shipment", shipmentId);
 
-        boolean isClient = principal.getAuthorities().stream().anyMatch(a -> "ROLE_CLIENT".equals(a.getAuthority()));
-        if (isClient) {
-            Long ownerUserId = shipment.getClient() != null && shipment.getClient().getUser() != null ? shipment.getClient().getUser().getId() : null;
-            if (ownerUserId == null || !ownerUserId.equals(principal.getId())) {
-                throw new BusinessException("You do not have access to this shipment");
-            }
-        }
-
-        List<Box> boxes = boxRepository.findByShipmentId(shipmentId);
+        List<Box> boxes = boxRepository.findByShipmentIdAndStatusNotOrderById(shipmentId, BoxStatus.DELETED);
         return shipmentMapper.toResponse(shipment, boxes);
     }
 

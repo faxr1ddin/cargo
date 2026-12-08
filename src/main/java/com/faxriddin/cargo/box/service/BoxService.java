@@ -8,6 +8,7 @@ import com.faxriddin.cargo.box.mapper.BoxMapper;
 import com.faxriddin.cargo.box.repository.BoxRepository;
 import com.faxriddin.cargo.common.exceptions.NotFoundException;
 import com.faxriddin.cargo.security.user.AppUserDetails;
+import com.faxriddin.cargo.tracking.TrackingNumbers;
 import com.faxriddin.cargo.warehouse.entity.Warehouse;
 import com.faxriddin.cargo.warehouse.service.WarehouseAccessService;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,19 @@ public class BoxService {
         boxStatusService.change(box, request.status(), principal.getId(), comment);
 
         log.info("Box {} status changed {} -> {} by user {}", normalized, previousStatus, request.status(), principal.getId());
+        return boxMapper.toResponse(box);
+    }
+
+    @Transactional
+    public BoxResponse delete(String trackingNumber, String reason, AppUserDetails appUserDetails) {
+        String normalized = normalizeTrackingNumber(trackingNumber);
+        Box box = boxRepository.findByTrackingNumber(normalized).orElseThrow(() -> new NotFoundException("Box", normalized));
+
+        box.getStatus().requireMoveTo(BoxStatus.DELETED, normalized);
+        warehouseAccessService.requireAccess(appUserDetails, box.getCurrentWarehouse().getId());
+
+        boxStatusService.change(box, BoxStatus.DELETED, appUserDetails.getId(), "Deleted: " + reason.trim());
+        box.setCurrentWarehouse(null);
         return boxMapper.toResponse(box);
     }
 
