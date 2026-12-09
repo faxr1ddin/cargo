@@ -30,6 +30,8 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  telegram:
+    token: ${TELEGRAM_BOT_TOKEN:9233965794:AAHF6dIzGrQ3i6kQoBcABxBD16jgKKjuKZ8}
 
 management:
   endpoints:

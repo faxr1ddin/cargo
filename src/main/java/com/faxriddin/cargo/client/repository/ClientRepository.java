@@ -34,4 +34,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Client c where c.id = :id")
     Optional<Client> findByIdForUpdate(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = "user")
+    Optional<Client> findByTelegramChatId(Long telegramChatId);
 }

@@ -14,6 +14,7 @@ import com.faxriddin.cargo.security.user.AppUserDetails;
 import com.faxriddin.cargo.shipment.dto.ReceiveShipmentRequest;
 import com.faxriddin.cargo.shipment.dto.ShipmentResponse;
 import com.faxriddin.cargo.shipment.entity.Shipment;
+import com.faxriddin.cargo.shipment.event.ShipmentReceivedEvent;
 import com.faxriddin.cargo.shipment.mapper.ShipmentMapper;
 import com.faxriddin.cargo.shipment.repository.ShipmentRepository;
 import com.faxriddin.cargo.tracking.generator.TrackingNumberGenerator;
@@ -22,6 +23,7 @@ import com.faxriddin.cargo.warehouse.entity.Warehouse;
 import com.faxriddin.cargo.warehouse.service.WarehouseAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +35,7 @@ import java.util.Locale;
 @Slf4j
 public class ShipmentService {
 
+    private final ApplicationEventPublisher eventPublisher;
     private final ShipmentRepository shipmentRepository;
     private final ClientRepository clientRepository;
     private final WarehouseAccessService warehouseAccessService;
@@ -74,6 +77,7 @@ public class ShipmentService {
         List<Box> boxes = trackingNumbers.stream().map(number -> newBox(shipment, number, origin)).toList();
         boxRepository.saveAll(boxes);
         boxes.forEach(box -> boxStatusService.recordCreation(box, principal.getId()));
+        eventPublisher.publishEvent(new ShipmentReceivedEvent(shipment.getId()));
 
         log.info("Shipment {} received: client {}, {} boxes, by user {}", shipment.getId(), clientCode, boxes.size(), principal.getId());
         return shipmentMapper.toResponse(shipment, boxes);
@@ -81,8 +85,7 @@ public class ShipmentService {
 
     @Transactional(readOnly = true)
     public ShipmentResponse getById(Long shipmentId, AppUserDetails principal) {
-        Shipment shipment = shipmentRepository.findById(shipmentId)
-                .orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
+        Shipment shipment = shipmentRepository.findById(shipmentId).orElseThrow(() -> new NotFoundException("Shipment", shipmentId));
         ClientDataScope.requireOwnData(principal, shipment.getClient().getUser().getId(), "Shipment", shipmentId);
 
         List<Box> boxes = boxRepository.findByShipmentIdAndStatusNotOrderById(shipmentId, BoxStatus.DELETED);

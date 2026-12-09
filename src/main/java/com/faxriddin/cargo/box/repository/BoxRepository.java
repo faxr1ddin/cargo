@@ -30,4 +30,7 @@ public interface BoxRepository extends JpaRepository<Box, Long> {
     List<Box> findByShipmentId(Long shipmentId);
 
     List<Box> findByShipmentIdAndStatus(Long shipmentId, BoxStatus status);
+
+    @EntityGraph(attributePaths = "shipment")
+    List<Box> findByShipment_Client_IdAndStatusNot(Long clientId, BoxStatus status);
 }
