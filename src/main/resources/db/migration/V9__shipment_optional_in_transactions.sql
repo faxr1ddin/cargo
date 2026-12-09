@@ -1,0 +1,1 @@
+ALTER TABLE client_transactions ALTER COLUMN shipment_id DROP NOT NULL;

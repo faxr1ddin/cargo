@@ -28,4 +28,6 @@ public interface BoxRepository extends JpaRepository<Box, Long> {
     BigDecimal billableWeightOnTruck(@Param("truckId") Long truckId);
 
     List<Box> findByShipmentId(Long shipmentId);
+
+    List<Box> findByShipmentIdAndStatus(Long shipmentId, BoxStatus status);
 }
