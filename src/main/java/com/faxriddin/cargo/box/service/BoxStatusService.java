@@ -21,8 +21,7 @@ public class BoxStatusService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordCreation(Box box, Long actorId) {
-        BoxStatusHistory history = BoxStatusHistory.of(box, null, box.getStatus(), userRepository.getReferenceById(actorId), "Received at warehouse");
-        boxStatusHistoryRepository.save(history);
+        boxStatusHistoryRepository.save(BoxStatusHistory.of(box, null, box.getStatus(), userRepository.getReferenceById(actorId), "Received at warehouse", box.getTruck()));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -30,13 +29,11 @@ public class BoxStatusService {
         BoxStatus from = box.getStatus();
         from.requireMoveTo(status, box.getTrackingNumber());
         box.setStatus(status);
-        BoxStatusHistory history = BoxStatusHistory.of(box, from, status, userRepository.getReferenceById(actorId), comment);
-        boxStatusHistoryRepository.save(history);
+        boxStatusHistoryRepository.save(BoxStatusHistory.of(box, from, status, userRepository.getReferenceById(actorId), comment, box.getTruck()));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordEvent(Box box, Long actorId, String comment) {
-        boxStatusHistoryRepository.save(BoxStatusHistory.of(box, box.getStatus(), box.getStatus(), userRepository.getReferenceById(actorId), comment));
+        boxStatusHistoryRepository.save(BoxStatusHistory.of(box, box.getStatus(), box.getStatus(), userRepository.getReferenceById(actorId), comment, box.getTruck()));
     }
 }
-

@@ -1,6 +1,7 @@
 package com.faxriddin.cargo.box.entity;
 
 import com.faxriddin.cargo.shipment.entity.Shipment;
+import com.faxriddin.cargo.truck.entity.Truck;
 import com.faxriddin.cargo.warehouse.entity.Warehouse;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -45,4 +46,8 @@ public class Box {
 
     @Embedded
     private Measurement measurement;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "truck_id")
+    private Truck truck;
 }

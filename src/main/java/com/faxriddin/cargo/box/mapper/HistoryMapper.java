@@ -10,5 +10,6 @@ public interface HistoryMapper {
 
     @Mapping(source = "box.trackingNumber", target = "truckingNumber")
     @Mapping(source = "changedBy.fullName", target = "changedBy")
+    @Mapping(source = "truck.id", target = "truckId")
     HistoryEntryResponse toResponse(BoxStatusHistory entry);
 }

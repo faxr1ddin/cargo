@@ -1,5 +1,6 @@
 package com.faxriddin.cargo.box.entity;
 
+import com.faxriddin.cargo.truck.entity.Truck;
 import com.faxriddin.cargo.user.entity.User;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -44,13 +45,18 @@ public class BoxStatusHistory {
     @Column(length = 500)
     private String comment;
 
-    public static BoxStatusHistory of(Box box, BoxStatus fromStatus, BoxStatus toStatus, User changedBy, String comment) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "truck_id")
+    private Truck truck;
+
+    public static BoxStatusHistory of(Box box, BoxStatus fromStatus, BoxStatus toStatus, User changedBy, String comment, Truck truck) {
         BoxStatusHistory boxStatusHistory = new BoxStatusHistory();
         boxStatusHistory.box = box;
         boxStatusHistory.fromStatus = fromStatus;
         boxStatusHistory.toStatus = toStatus;
         boxStatusHistory.changedBy = changedBy;
         boxStatusHistory.comment = comment;
+        boxStatusHistory.truck = truck;
         return boxStatusHistory;
     }
 }
