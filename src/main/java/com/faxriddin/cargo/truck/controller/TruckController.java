@@ -6,8 +6,10 @@ import com.faxriddin.cargo.security.user.AppUserDetails;
 import com.faxriddin.cargo.tracking.validation.ValidTrackingNumber;
 import com.faxriddin.cargo.truck.dto.request.CreateTruckRequest;
 import com.faxriddin.cargo.truck.dto.request.LoadBoxRequest;
+import com.faxriddin.cargo.truck.dto.request.RoadStatusRequest;
 import com.faxriddin.cargo.truck.dto.response.TruckResponse;
 import com.faxriddin.cargo.truck.service.LoadingService;
+import com.faxriddin.cargo.truck.service.TripService;
 import com.faxriddin.cargo.truck.service.TruckService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +29,7 @@ public class TruckController {
 
     private final TruckService truckService;
     private final LoadingService loadingService;
+    private final TripService tripService;
 
     @ManagerOrAdmin
     @PostMapping
@@ -61,5 +64,26 @@ public class TruckController {
     @Operation(summary = "Take a box off the truck")
     public TruckResponse removeBox(@PathVariable Long id, @PathVariable @ValidTrackingNumber String trackingNumber, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
         return loadingService.removeBox(id, trackingNumber, appUserDetails);
+    }
+
+    @ManagerOrAdmin
+    @PostMapping("/{id}/depart")
+    @Operation(summary = "Depart")
+    public TruckResponse depart(@PathVariable Long id, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return tripService.depart(id, appUserDetails);
+    }
+
+    @ManagerOrAdmin
+    @PostMapping("/{id}/road-status")
+    @Operation(summary = "Set the road status")
+    public TruckResponse changeRoadStatus(@PathVariable Long id, @Valid @RequestBody RoadStatusRequest request, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return tripService.changeRoadStatus(id, request, appUserDetails);
+    }
+
+    @ManagerOrAdmin
+    @PostMapping("/{id}/arrive")
+    @Operation(summary = "Confirm arrival")
+    public TruckResponse arrive(@PathVariable Long id, @Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails appUserDetails) {
+        return tripService.arrive(id, appUserDetails);
     }
 }

@@ -30,4 +30,9 @@ public enum TruckStatus {
             throw new BusinessException(ErrorCode.INVALID_STATUS_TRANSITION, "Cannot move truck " + plateNumber + "from" + this + "to" + status);
         }
     }
+
+    public BoxStatus boxStatus() {
+        return BoxStatus.valueOf(name());
+    }
 }
+

@@ -46,4 +46,10 @@ public class Truck {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(name = "departed_at")
+    private Instant departedAt;
+
+    @Column(name = "delay_reason", length = 500)
+    private String delayReason;
 }

@@ -63,6 +63,6 @@ public class TruckService {
 
     TruckResponse toResponse(Truck truck) {
         BigDecimal weight = boxRepository.billableWeightOnTruck(truck.getId());
-        return new TruckResponse(truck.getId(), routeMapper.toShort(truck.getRoute()), truck.getPlateNumber(), truck.getDriverName(), truck.getCapacityKg(), truck.getStatus(), weight == null ? BigDecimal.ZERO.setScale(2) : weight, boxRepository.findByTruckIdOrderById(truck.getId()).stream().map(boxMapper::toResponse).toList());
+        return new TruckResponse(truck.getId(), routeMapper.toShort(truck.getRoute()), truck.getPlateNumber(), truck.getDriverName(), truck.getCapacityKg(), truck.getStatus(), truck.getDepartedAt(), truck.getDelayReason(), weight == null ? BigDecimal.ZERO.setScale(2) : weight, boxRepository.findByTruckIdOrderById(truck.getId()).stream().map(boxMapper::toResponse).toList());
     }
 }
