@@ -13,15 +13,13 @@ import java.util.Optional;
 
 public interface BoxRepository extends JpaRepository<Box, Long> {
 
-    @EntityGraph(attributePaths = {"shipment", "shipment.client", "shipment.client.user", "currentWarehouse"})
+    @EntityGraph(attributePaths = {"shipment", "shipment.client", "shipment.client.user"})
     Optional<Box> findByTrackingNumber(String trackingNumber);
 
     long countByShipmentIdAndStatus(Long shipmentId, BoxStatus status);
 
-    @EntityGraph(attributePaths = "currentWarehouse")
     List<Box> findByShipmentIdAndStatusNotOrderById(Long shipmentId, BoxStatus status);
 
-    @EntityGraph(attributePaths = "currentWarehouse")
     List<Box> findByTruckIdOrderById(Long truckId);
 
     @Query("select sum(b.measurement.billableWeightKg) from Box b where b.truck.id = :truckId")
